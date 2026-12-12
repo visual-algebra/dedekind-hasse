@@ -90,7 +90,6 @@ h2 { font: 500 24px/1.1 var(--serif); letter-spacing: -.035em; }
 #limit { width: 56px; height: 30px; padding: 3px 3px 3px 7px; color: var(--ink); font: 13px var(--mono); }
 .preset-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 12px 0 10px; }
 .preset { padding: 5px 14px; font-size: 13px; font-weight: 550; }
-.preset-note { font-size: 12px; color: var(--muted); margin: 0 0 8px; }
 .preset[aria-pressed="true"] { color: var(--forest); border-color: #73947a; background: var(--pale); }
 .text-button { margin-left: auto; padding: 4px 2px; background: transparent; border: none; color: var(--muted); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
 .denominator-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; max-height: 174px; overflow: auto; padding: 2px; margin: -2px; }

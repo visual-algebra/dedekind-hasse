@@ -159,7 +159,6 @@
     el("full").setAttribute("aria-pressed", String(preset === "full"));
     el("prime").setAttribute("aria-pressed", String(preset === "prime"));
     el("minkowski").setAttribute("aria-pressed", String(preset === "minkowski"));
-    el("minkowski-note").hidden = !el("minkowski").disabled && preset !== "minkowski";
     updatePlot();
     restartEstimate();
   }
@@ -183,24 +182,17 @@
 
   function updateChoices() {
     const bound = DH.minkowskiLimit(field);
-    const maximum = Number(el("limit").max);
-    const available = bound <= maximum;
-    const note = available
-      ? "Minkowski selection through p = " + bound + " (inclusive)."
-      : "The Minkowski cutoff is " + bound + ", above the app limit of " + maximum + ".";
-    el("minkowski-note").textContent = note;
-    el("minkowski").title = note;
-    el("minkowski").disabled = !available;
-    if (preset === "minkowski") {
-      if (available) {
-        limit = bound;
-        el("limit").value = String(limit);
-      } else preset = "manual";
-    }
+    el("minkowski").title = "Select displayed denominators through p = " + bound + " (inclusive).";
     choices = DH.denominators(field, limit);
     makeButtons();
+    applyPreset();
+  }
+
+  function applyPreset() {
+    const bound = DH.minkowskiLimit(field);
     const included = choices.filter(({ p, prime }) => {
       if (preset === "manual") return selected.has(p);
+      if (preset === "minkowski") return p <= bound;
       return preset !== "prime" || p === 1 || prime;
     });
     selected = new Set(included.map(({ p }) => p));
@@ -219,7 +211,7 @@
     el(mode).addEventListener("click", () => {
       preset = mode;
       el("limit-error").textContent = "";
-      updateChoices();
+      applyPreset();
     });
   }
   el("clear").addEventListener("click", () => {
@@ -238,7 +230,6 @@
     el("limit-error").textContent = "";
     limit = input.valueAsNumber;
     customLimit = limit;
-    if (preset === "minkowski") preset = "full";
     updateChoices();
   });
   el("limit").addEventListener("keydown", event => {

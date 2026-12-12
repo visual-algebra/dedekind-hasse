@@ -79,10 +79,9 @@
           <div class="preset-row" aria-label="Denominator presets">
             <button id="full" class="preset" aria-pressed="false" title="Select all eligible denominators up to the limit">Full</button>
             <button id="prime" class="preset" aria-pressed="false" title="Select 1 and the inert primes up to the limit">Prime</button>
-            <button id="minkowski" class="preset" aria-pressed="false" aria-describedby="minkowski-note">Minkowski</button>
+            <button id="minkowski" class="preset" aria-pressed="false">Minkowski</button>
             <button id="clear" class="text-button">Clear</button>
           </div>
-          <p id="minkowski-note" class="preset-note" hidden></p>
           <div id="denominators" class="denominator-grid" role="group" aria-labelledby="denom-heading"></div>
         </section>
         <section class="control-section" aria-labelledby="display-heading">
@@ -117,7 +116,7 @@
       <p>Start at <span class="math">m = −67</span> and click <b>2</b>. Halfway between the two rows of unit disks, a new row of disks appears. Click <b>2</b> again to uncover the gap.</p>
       <h3>Build an arrangement</h3>
       <p>Each number toggles one denominator. <b>Full</b> selects 1 and all products of inert primes through the limit, including single primes and repeated factors. <b>Prime</b> selects 1 and the inert primes. The limit ranges from 1 to 256.</p>
-      <p><b>Minkowski</b> selects every eligible denominator satisfying <math><mi>p</mi><mo>≤</mo><msqrt><mfrac><mrow><mo>|</mo><mi>Δ</mi><mo>|</mo></mrow><mn>3</mn></mfrac></msqrt></math>, where <math><mi>Δ</mi></math> is the field discriminant. The cutoff follows the selected field.</p>
+      <p><b>Minkowski</b> selects every displayed denominator satisfying <math><mi>p</mi><mo>≤</mo><msqrt><mfrac><mrow><mo>|</mo><mi>Δ</mi><mo>|</mo></mrow><mn>3</mn></mfrac></msqrt></math>, where <math><mi>Δ</mi></math> is the field discriminant. The cutoff follows the selected field.</p>
       <h3>Filter the rows</h3>
       <p>For <math><mi>p</mi><mo>&gt;</mo><mn>1</mn></math>, the coprimality rule keeps centers of height <math><mfrac><mi>k</mi><mi>p</mi></mfrac><mo>⋅</mo><mfrac><msqrt><mrow><mo>|</mo><mi>m</mi><mo>|</mo></mrow></msqrt><mn>2</mn></mfrac></math> with <span class="math">gcd(k, p) = 1</span>. With a handpicked set of layers, omitting rows can change the uncovered area.</p>
       <h3>Measure the gaps</h3>
