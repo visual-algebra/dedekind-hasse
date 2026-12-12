@@ -62,9 +62,12 @@ function paintDisks(ctx, layer, radius, rect, settings) {
     ctx.fill(circles);
   }
   if (style !== "fill") {
+    ctx.save();
+    ctx.globalAlpha = settings.lineOpacity;
     ctx.strokeStyle = color.stroke;
     ctx.lineWidth = lineWidth;
     ctx.stroke(circles);
+    ctx.restore();
   }
   if (points) {
     ctx.fillStyle = color.stroke;

@@ -28,7 +28,7 @@
           <div class="plot-toolbar">
             <h2 id="plot-heading">Complex plane</h2>
             <div class="plot-actions">
-              <button id="open-bounds" class="quiet-button bounds-button">Bounds</button>
+              <button id="open-bounds" class="quiet-button bounds-button">Zoom</button>
               <div class="zoom-pair">
                 <button id="zoom-out" class="icon-button" aria-label="Zoom out" title="Zoom out">−</button>
                 <button id="zoom-in" class="icon-button" aria-label="Zoom in" title="Zoom in">+</button>
@@ -96,10 +96,17 @@
           </fieldset>
           <div class="boundary-control">
             <div class="section-line">
+              <label for="line-darkness">Line darkness</label>
+              <output for="line-darkness" id="darkness-value" aria-live="off">100%</output>
+            </div>
+            <input id="line-darkness" type="range" min="5" max="100" step="5" value="100" aria-valuetext="100%">
+          </div>
+          <div class="boundary-control">
+            <div class="section-line">
               <label for="boundary-width">Line thickness</label>
               <output for="boundary-width" id="boundary-value" aria-live="off">0.50 px</output>
             </div>
-            <input id="boundary-width" type="range" min="0.05" max="1" step="0.05" value="0.5" aria-valuetext="0.50 pixels">
+            <input id="boundary-width" type="range" min="0" max="8" step="1" value="4" aria-valuetext="0.50 pixels">
           </div>
           <label class="check"><input id="region" type="checkbox">Show fundamental region</label>
           <label class="check"><input id="centers" type="checkbox" checked>Show disk centers</label>
@@ -123,11 +130,11 @@
       <p><b>Highlight the gaps</b> colors uncovered parts of the plot yellow in all three disk styles. Zoom in to see gaps smaller than a pixel.</p>
       <p>The estimate samples one lattice period, including disks that cross its edges. An initial estimate of 0.0 means every sample landed inside a disk. <b>Calculate gap proportion</b> takes a larger sample. When it finds fewer than 16 points in gaps, it also subdivides one period into rectangles. If each rectangle fits inside a selected disk, the app reports verified full coverage. Otherwise it displays bounds on the uncovered fraction.</p>
       <h3>Move around</h3>
-      <p>Drag to pan and scroll or pinch to zoom. With the plot focused, use the arrow keys, +, −, or Home to reset. Open <b>Bounds</b> to enter an exact window.</p>
+      <p>Drag to pan and scroll or pinch to zoom. With the plot focused, use the arrow keys, +, −, or Home to reset. Open <b>Zoom</b> to enter an exact window.</p>
     </div>
   </dialog>
   <dialog id="bounds-dialog" aria-labelledby="bounds-title">
-    <div class="dialog-head"><h2 id="bounds-title">View bounds</h2><button class="close-dialog icon-button" aria-label="Close view bounds">×</button></div>
+    <div class="dialog-head"><h2 id="bounds-title">Zoom</h2><button class="close-dialog icon-button" aria-label="Close zoom dialog">×</button></div>
     <form id="bounds-form">
       <p class="dialog-note">Set the real and imaginary ranges. Both axes use the same scale.</p>
       <div class="bounds-grid">
@@ -137,7 +144,7 @@
         <label>Maximum y<input id="ymax" type="number" step="any" required></label>
       </div>
       <p id="bounds-error" class="error" role="status"></p>
-      <button class="primary-button">Apply bounds</button>
+      <button class="primary-button">Apply zoom</button>
     </form>
   </dialog>
   <noscript>Enable JavaScript to draw the arrangement and calculate its gap proportion.</noscript>

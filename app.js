@@ -21,10 +21,13 @@
   let sampling = null;
   let timer = 0;
 
+  const lineWidths = [0.05, 0.15, 0.25, 0.375, 0.5, 0.75, 1, 2, 3];
+
   function plotSettings() {
     return {
       field, layers, style,
-      boundaryWidth: el("boundary-width").valueAsNumber,
+      boundaryWidth: lineWidths[el("boundary-width").valueAsNumber],
+      lineOpacity: el("line-darkness").valueAsNumber / 100,
       highlight: el("highlight").checked,
       centers: el("centers").checked,
       region: el("region").checked,
@@ -278,12 +281,19 @@
   for (const radio of document.querySelectorAll('input[name="style"]')) {
     radio.addEventListener("change", () => {
       style = radio.value;
+      el("line-darkness").disabled = style === "fill";
       el("boundary-width").disabled = style === "fill";
       updatePlot();
     });
   }
+  el("line-darkness").addEventListener("input", event => {
+    const label = event.currentTarget.value + "%";
+    el("darkness-value").value = label;
+    event.currentTarget.setAttribute("aria-valuetext", label);
+    plot.setArrangement(plotSettings());
+  });
   el("boundary-width").addEventListener("input", event => {
-    const width = event.currentTarget.valueAsNumber.toFixed(2);
+    const width = lineWidths[event.currentTarget.valueAsNumber];
     el("boundary-value").value = width + " px";
     event.currentTarget.setAttribute("aria-valuetext", width + " pixels");
     plot.setArrangement(plotSettings());

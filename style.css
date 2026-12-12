@@ -100,8 +100,8 @@ h2 { font: 500 24px/1.1 var(--serif); letter-spacing: -.035em; }
 .boundary-control { margin-bottom: 10px; font-size: 13px; color: var(--muted); }
 .boundary-control label { font-weight: 550; }
 .boundary-control output { font: 12px var(--mono); }
-#boundary-width { display: block; width: 100%; height: 20px; margin: 3px 0 0; padding: 0; accent-color: var(--forest); cursor: pointer; }
-#boundary-width:disabled { cursor: default; }
+.boundary-control input { display: block; width: 100%; height: 20px; margin: 3px 0 0; padding: 0; accent-color: var(--forest); cursor: pointer; }
+.boundary-control input:disabled { cursor: default; }
 .styles legend, #custom-field > label, .bounds-grid label { font-size: 13px; font-weight: 550; color: var(--muted); }
 .style-choices { display: flex; gap: 3px; margin-top: 5px; padding: 3px; background: #eef1e8; border-radius: 7px; }
 .style-choices label { flex: 1; cursor: pointer; position: relative; }
