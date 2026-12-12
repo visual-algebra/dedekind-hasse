@@ -42,8 +42,8 @@ select { padding: 8px 12px; width: 100%; min-height: 40px; }
 main { padding-bottom: 40px; }
 .intro { margin: clamp(24px, 3.3vw, 48px) 0 25px; }
 h1, h2, h3, p { margin: 0; }
-h1 { max-width: 58ch; font: 500 clamp(23px, 2.6vw, 39px)/1.18 var(--serif); letter-spacing: -.025em; }
-h1 math { font-size: .96em; letter-spacing: normal; }
+h1 { font: 500 clamp(34px, 4.1vw, 64px)/1.05 var(--serif); letter-spacing: -.047em; }
+.intro p { margin-top: 9px; color: var(--muted); font-size: 15px; }
 .math { font: italic 1.12em/1.1 var(--serif); }
 sub { font-size: .72em; }
 .workspace { display: grid; grid-template-columns: minmax(0, 1fr) clamp(295px, 25vw, 360px); gap: 20px; align-items: start; }
@@ -93,7 +93,7 @@ h2 { font: 500 24px/1.1 var(--serif); letter-spacing: -.035em; }
 .preset-note { font-size: 12px; color: var(--muted); margin: 0 0 8px; }
 .preset[aria-pressed="true"] { color: var(--forest); border-color: #73947a; background: var(--pale); }
 .text-button { margin-left: auto; padding: 4px 2px; background: transparent; border: none; color: var(--muted); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
-.denominator-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 5px; max-height: 174px; overflow: auto; padding: 2px; margin: -2px; }
+.denominator-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; max-height: 174px; overflow: auto; padding: 2px; margin: -2px; }
 .denom { min-height: 31px; padding: 2px; border-radius: 5px; font: 13px/1.2 var(--mono); font-variant-numeric: tabular-nums; }
 .denom:hover { background: #f1f3eb; }
 .denom[aria-pressed="true"] { border-color: var(--stroke); color: #17271f; background: var(--tint); box-shadow: inset 0 -2px var(--stroke); font-weight: 700; }
@@ -153,7 +153,6 @@ dialog::backdrop { background: #20342955; }
   .plot-actions { gap: 4px; }
   .control-section { padding: 14px 16px; }
   .legend { max-height: 50px; }
-  .denominator-grid { grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); }
 }
 @media (max-width: 390px) {
   .gap-card { align-items: start; flex-wrap: wrap; } .gap-detail { text-align: left; }

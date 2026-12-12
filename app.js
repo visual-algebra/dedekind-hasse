@@ -6,7 +6,13 @@
   const QUICK = 8192;
   const REFINED = 262144;
   let field = DH.fieldFor(-67);
-  let limit = 12;
+  const maxLimit = Number(el("limit").max);
+  function defaultLimit(field) {
+    const eligible = DH.denominators(field, maxLimit);
+    return eligible[11]?.p ?? maxLimit;
+  }
+  let customLimit = null;
+  let limit = defaultLimit(field);
   let choices = DH.denominators(field, limit);
   let selected = new Set([1]);
   let preset = "manual";
@@ -231,6 +237,7 @@
     }
     el("limit-error").textContent = "";
     limit = input.valueAsNumber;
+    customLimit = limit;
     if (preset === "minkowski") preset = "full";
     updateChoices();
   });
@@ -247,6 +254,8 @@
   }
   function chooseField(m) {
     field = DH.fieldFor(m);
+    limit = customLimit ?? defaultLimit(field);
+    el("limit").value = String(limit);
     showBasis();
     updateChoices();
   }
@@ -323,6 +332,7 @@
     el("bounds-dialog").close();
   });
 
+  el("limit").value = String(limit);
   showBasis();
   updateChoices();
 })();
