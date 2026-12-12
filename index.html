@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7ef">
+  <title>Dedekind-Hasse arrangements</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="math.js"></script>
+  <script defer src="plot.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Euclid’s Trap</div>
+      <button id="open-guide" class="quiet-button guide-button"><span class="book-icon" aria-hidden="true">?</span> Quick guide</button>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <h1>Dedekind-Hasse arrangements</h1>
+      <p>Explore disks of radius <span class="math">1/p</span> centered on the scaled lattice <span class="math">(1/p)R<sub>m</sub></span> in the complex plane.</p>
+    </div>
+    <div class="workspace">
+      <div class="results">
+        <section class="plot-card panel" aria-labelledby="plot-heading">
+          <div class="plot-toolbar">
+            <h2 id="plot-heading">Complex plane</h2>
+            <div class="plot-actions">
+              <button id="open-bounds" class="quiet-button bounds-button">Bounds</button>
+              <div class="zoom-pair">
+                <button id="zoom-out" class="icon-button" aria-label="Zoom out" title="Zoom out">−</button>
+                <button id="zoom-in" class="icon-button" aria-label="Zoom in" title="Zoom in">+</button>
+              </div>
+              <button id="reset-view" class="icon-button" aria-label="Reset view" title="Reset view"><span class="fit-icon" aria-hidden="true"></span></button>
+            </div>
+          </div>
+          <canvas id="plane" tabindex="0" role="img" aria-describedby="plot-help">Interactive complex plane showing the selected disk layers.</canvas>
+          <div class="plot-caption">
+            <div id="legend" class="legend" aria-label="Plot legend"></div>
+            <span id="plot-help">Drag to pan · Scroll or pinch to zoom</span>
+          </div>
+        </section>
+        <section class="gap-card" aria-labelledby="gap-heading">
+          <div class="gap-stat">
+            <h2 id="gap-heading">Gap proportion</h2>
+            <output id="gap-value" aria-label="Estimated uncovered fraction">…</output>
+          </div>
+          <div class="gap-detail">
+            <p id="gap-status" role="status">Sampling one fundamental region…</p>
+            <button id="calculate" class="calculate-button">Calculate gap proportion <span aria-hidden="true">↗</span></button>
+          </div>
+        </section>
+      </div>
+      <aside class="controls panel" aria-label="Arrangement controls">
+        <section class="control-section" aria-labelledby="field-heading">
+          <h2 id="field-heading"><label for="field">Quadratic field</label></h2>
+          <select id="field">
+            <option value="-1">m = −1</option><option value="-2">m = −2</option>
+            <option value="-3">m = −3</option><option value="-7">m = −7</option>
+            <option value="-11">m = −11</option><option value="-19">m = −19</option>
+            <option value="-43">m = −43</option><option value="-67" selected>m = −67</option>
+            <option value="-163">m = −163</option><option value="custom">Custom m…</option>
+          </select>
+          <form id="custom-field" hidden>
+            <label for="custom-m">Negative squarefree integer</label>
+            <div class="inline-form"><input id="custom-m" type="text" inputmode="text" placeholder="e.g. −23" required aria-describedby="field-error"><button>Apply</button></div>
+            <p id="field-error" class="error" role="status"></p>
+          </form>
+          <p class="basis" id="basis"></p>
+        </section>
+        <section class="control-section" aria-labelledby="denom-heading">
+          <div class="section-line">
+            <h2 id="denom-heading">Denominators</h2>
+            <label class="bound-label" for="limit"><span class="math">p ≤</span><input id="limit" aria-label="Maximum denominator" aria-describedby="limit-error" type="number" value="12" min="1" max="256" step="1" required></label>
+          </div>
+          <p id="limit-error" class="error" role="status"></p>
+          <div class="preset-row" aria-label="Denominator presets">
+            <button id="full" class="preset" aria-pressed="false" title="Select all eligible denominators up to the limit">Full</button>
+            <button id="prime" class="preset" aria-pressed="false" title="Select 1 and the inert primes up to the limit">Prime</button>
+            <button id="clear" class="text-button">Clear</button>
+          </div>
+          <div id="denominators" class="denominator-grid" role="group" aria-labelledby="denom-heading"></div>
+        </section>
+        <section class="control-section" aria-labelledby="display-heading">
+          <h2 id="display-heading">Display</h2>
+          <fieldset class="styles">
+            <legend>Disk style</legend>
+            <div class="style-choices">
+              <label><input type="radio" name="style" value="outline"><span><i class="style-icon outline"></i>Outline</span></label>
+              <label><input type="radio" name="style" value="fill"><span><i class="style-icon fill"></i>Fill</span></label>
+              <label><input type="radio" name="style" value="both" checked><span><i class="style-icon both"></i>Outline + fill</span></label>
+            </div>
+          </fieldset>
+          <div class="boundary-control">
+            <div class="section-line">
+              <label for="boundary-width">Boundary width</label>
+              <output for="boundary-width" id="boundary-value" aria-live="off">0.75 px</output>
+            </div>
+            <input id="boundary-width" type="range" min="0.05" max="2" step="0.05" value="0.75" aria-valuetext="0.75 pixels">
+          </div>
+          <label class="check"><input id="region" type="checkbox">Show fundamental region</label>
+          <label class="check"><input id="centers" type="checkbox" checked>Show disk centers</label>
+          <label class="check"><input id="filter" type="checkbox" checked>Omit disks by the coprimality rule</label>
+          <label class="check"><input id="highlight" type="checkbox">Highlight the gaps <i class="gap-key" aria-hidden="true"></i></label>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <dialog id="guide-dialog" aria-labelledby="guide-title">
+    <div class="dialog-head"><h2 id="guide-title">Quick guide</h2><button class="close-dialog icon-button" aria-label="Close guide">×</button></div>
+    <div class="guide-copy">
+      <h3>Try the first layer</h3>
+      <p>Start at <span class="math">m = −67</span> and click <b>2</b>. Halfway between the two rows of unit disks, a new row of disks appears. Click <b>2</b> again to uncover the gap.</p>
+      <h3>Build an arrangement</h3>
+      <p>Each number toggles one denominator. <b>Full</b> selects 1 and all products of inert primes through the limit, including single primes and repeated factors. <b>Prime</b> selects 1 and the inert primes. The limit ranges from 1 to 256.</p>
+      <h3>Filter the rows</h3>
+      <p>For <span class="math">p &gt; 1</span>, the coprimality rule keeps centers of height <span class="math">(k/p) · √|m|/2</span> with <span class="math">gcd(k, p) = 1</span>. With a handpicked set of layers, omitting rows can change the uncovered area.</p>
+      <h3>Measure the gaps</h3>
+      <p><b>Highlight the gaps</b> colors uncovered parts of the plot yellow in all three disk styles. Zoom in to see gaps smaller than a pixel.</p>
+      <p>The estimate samples one lattice period, including disks that cross its edges. “No hits” means every sample landed inside a disk. <b>Calculate gap proportion</b> takes a larger sample. When it finds fewer than 16 points in gaps, it also subdivides one period into rectangles. If each rectangle fits inside a selected disk, the app reports verified full coverage. Otherwise it displays bounds on the uncovered fraction.</p>
+      <h3>Move around</h3>
+      <p>Drag to pan and scroll or pinch to zoom. With the plot focused, use the arrow keys, +, −, or Home to reset. Open <b>Bounds</b> to enter an exact window.</p>
+    </div>
+  </dialog>
+  <dialog id="bounds-dialog" aria-labelledby="bounds-title">
+    <div class="dialog-head"><h2 id="bounds-title">View bounds</h2><button class="close-dialog icon-button" aria-label="Close view bounds">×</button></div>
+    <form id="bounds-form">
+      <p class="dialog-note">Set the real and imaginary ranges. Both axes use the same scale.</p>
+      <div class="bounds-grid">
+        <label>Minimum x<input id="xmin" type="number" step="any" required></label>
+        <label>Maximum x<input id="xmax" type="number" step="any" required></label>
+        <label>Minimum y<input id="ymin" type="number" step="any" required></label>
+        <label>Maximum y<input id="ymax" type="number" step="any" required></label>
+      </div>
+      <p id="bounds-error" class="error" role="status"></p>
+      <button class="primary-button">Apply bounds</button>
+    </form>
+  </dialog>
+  <noscript>Enable JavaScript to draw the arrangement and calculate its gap proportion.</noscript>
+</body>
+</html>

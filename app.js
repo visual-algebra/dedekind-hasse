@@ -1,0 +1,310 @@
+"use strict";
+
+(() => {
+  const el = id => document.getElementById(id);
+  const signed = number => String(number).replace("-", "−");
+  const QUICK = 8192;
+  const REFINED = 262144;
+  let field = DH.fieldFor(-67);
+  let limit = 12;
+  let choices = DH.denominators(field, limit);
+  let selected = new Set([1]);
+  let preset = "manual";
+  let layers = [DH.layerFor(field, 1, false)];
+  let style = "both";
+  let sampling = null;
+  let timer = 0;
+
+  function plotSettings() {
+    return {
+      field, layers, style,
+      boundaryWidth: el("boundary-width").valueAsNumber,
+      highlight: el("highlight").checked,
+      centers: el("centers").checked,
+      region: el("region").checked,
+    };
+  }
+  const plot = new ArrangementPlot(el("plane"), plotSettings());
+
+  function drawLegend() {
+    const legend = el("legend");
+    const items = [];
+    for (const layer of layers) {
+      const item = document.createElement("span");
+      const swatch = document.createElement("i");
+      const color = layerColor(layer.p);
+      swatch.style.borderColor = style === "fill" ? "transparent" : color.stroke;
+      swatch.style.background = style === "outline" ? "transparent" : color.fill;
+      item.append(swatch, "p = " + layer.p);
+      items.push(item);
+    }
+    if (!layers.length) items.push("No disks selected");
+    if (el("region").checked) {
+      const item = document.createElement("span");
+      const swatch = document.createElement("i");
+      swatch.className = "region-key";
+      item.append(swatch, "Fundamental region");
+      items.push(item);
+    }
+    legend.replaceChildren(...items);
+  }
+
+  function updatePlot() {
+    plot.setArrangement(plotSettings());
+    drawLegend();
+    const active = layers.map(layer => layer.p).join(", ") || "none";
+    el("plane").setAttribute("aria-label", "Complex plane for m = " + signed(field.m) + ". Active denominators: " + active + ".");
+  }
+
+  function sampleChunk() {
+    const deadline = performance.now() + 9;
+    do {
+      const count = Math.min(256, sampling.target - sampling.done);
+      sampling.gaps += DH.countGaps(field, layers, sampling.done + 1, count);
+      sampling.done += count;
+    } while (sampling.done < sampling.target && performance.now() < deadline);
+    if (sampling.done < sampling.target) {
+      if (sampling.target === REFINED) {
+        const percent = Math.floor(10 * sampling.done / REFINED) * 10;
+        if (sampling.progress !== percent) {
+          el("gap-status").textContent = "Refining estimate · " + percent + "% sampled";
+          sampling.progress = percent;
+        }
+      }
+      timer = setTimeout(sampleChunk, 0);
+      return;
+    }
+    timer = 0;
+    const refined = sampling.target === REFINED;
+    if (refined && sampling.gaps < 16) {
+      sampling.geometry = DH.gapBounds(field, layers);
+      el("gap-status").textContent = "Checking disk coverage over one period…";
+      timer = setTimeout(checkCoverage, 0);
+      return;
+    }
+    const fraction = sampling.gaps / sampling.done;
+    const digits = refined ? 4 : 3;
+    const estimate = fraction > 0 && fraction < 0.5 * 10 ** -digits ? fraction.toExponential(1) : fraction.toFixed(digits);
+    el("gap-value").textContent = sampling.gaps ? "≈ " + estimate : "No hits";
+    const size = sampling.done.toLocaleString("en-US");
+    el("gap-status").textContent = sampling.gaps
+      ? (refined ? "Refined estimate" : "Initial estimate") + " · " + size + " samples"
+      : "0 of " + size + " points in gaps · calculate to check coverage";
+    el("calculate").disabled = refined;
+  }
+
+  function boundLabel(value, upper) {
+    if (value === 0 || value === 1) return String(value);
+    // Round outward so the displayed interval still contains the true area.
+    const scale = 10 ** (2 - Math.floor(Math.log10(value)));
+    const rounded = upper ? Math.ceil(value * scale + 1e-12) : Math.floor(value * scale - 1e-12);
+    return Number((rounded / scale).toPrecision(3)).toString();
+  }
+
+  function checkCoverage() {
+    const deadline = performance.now() + 9;
+    let result;
+    do {
+      result = sampling.geometry.next();
+    } while (!result.done && performance.now() < deadline);
+    if (!result.done) {
+      timer = setTimeout(checkCoverage, 0);
+      return;
+    }
+    timer = 0;
+    const { lower, upper } = result.value;
+    if (upper === 0) {
+      el("gap-value").textContent = "0";
+      el("gap-status").textContent = "Full coverage verified over one lattice period";
+    } else {
+      el("gap-value").textContent = "≤ " + boundLabel(upper, true);
+      el("gap-status").textContent = lower > 0
+        ? "Positive gap area verified · at least " + boundLabel(lower, false) + " of the plane"
+        : "Geometric upper bound · smaller gaps remain possible";
+    }
+  }
+
+  function restartEstimate() {
+    clearTimeout(timer);
+    el("calculate").disabled = true;
+    if (!layers.length) {
+      sampling = null;
+      el("gap-value").textContent = "1";
+      el("gap-status").textContent = "No disks selected · the entire plane is uncovered";
+      return;
+    }
+    sampling = { done: 0, gaps: 0, target: QUICK, progress: -1 };
+    el("gap-value").textContent = "…";
+    el("gap-status").textContent = "Sampling one fundamental region…";
+    timer = setTimeout(sampleChunk, 0);
+  }
+  el("calculate").addEventListener("click", () => {
+    if (!sampling || sampling.target === REFINED) return;
+    el("calculate").disabled = true;
+    sampling.target = REFINED;
+    timer = setTimeout(sampleChunk, 0);
+  });
+
+  function updateSelection() {
+    layers = choices.filter(({ p }) => selected.has(p)).map(({ p }) => DH.layerFor(field, p, el("filter").checked));
+    for (const button of el("denominators").children) {
+      button.setAttribute("aria-pressed", String(selected.has(Number(button.value))));
+    }
+    el("full").setAttribute("aria-pressed", String(preset === "full"));
+    el("prime").setAttribute("aria-pressed", String(preset === "prime"));
+    updatePlot();
+    restartEstimate();
+  }
+
+  function selectPreset(mode) {
+    preset = mode;
+    const included = choices.filter(({ p, prime }) => mode === "full" || p === 1 || prime);
+    selected = new Set(included.map(({ p }) => p));
+    updateSelection();
+  }
+
+  function makeButtons() {
+    const items = choices.map(({ p, prime }) => {
+      const button = document.createElement("button");
+      button.className = "denom";
+      button.value = String(p);
+      button.textContent = String(p);
+      const kind = p === 1 ? "Unit disks" : prime ? "Inert prime" : "Product of inert primes";
+      button.title = kind + " · radius " + (p === 1 ? "1" : "1/" + p);
+      button.setAttribute("aria-label", "Denominator " + p + ". " + button.title);
+      const color = layerColor(p);
+      button.style.setProperty("--stroke", color.stroke);
+      button.style.setProperty("--tint", color.tint);
+      return button;
+    });
+    el("denominators").replaceChildren(...items);
+  }
+
+  function updateChoices() {
+    choices = DH.denominators(field, limit);
+    makeButtons();
+    if (preset !== "manual") return selectPreset(preset);
+    selected = new Set(choices.filter(({ p }) => selected.has(p)).map(({ p }) => p));
+    updateSelection();
+  }
+  el("denominators").addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    const p = Number(button.value);
+    if (selected.has(p)) selected.delete(p);
+    else selected.add(p);
+    preset = "manual";
+    updateSelection();
+  });
+  el("full").addEventListener("click", () => selectPreset("full"));
+  el("prime").addEventListener("click", () => selectPreset("prime"));
+  el("clear").addEventListener("click", () => {
+    selected.clear();
+    preset = "manual";
+    updateSelection();
+  });
+
+  el("limit").addEventListener("change", () => {
+    const input = el("limit");
+    if (!input.validity.valid) {
+      input.value = String(limit);
+      el("limit-error").textContent = "Use a whole number from 1 to " + input.max + ". The limit is still " + limit + ".";
+      return;
+    }
+    el("limit-error").textContent = "";
+    limit = input.valueAsNumber;
+    updateChoices();
+  });
+  el("limit").addEventListener("keydown", event => {
+    if (event.key === "Enter") event.currentTarget.blur();
+  });
+
+  function showBasis() {
+    const radical = field.m === -1 ? "i" : "i√" + (-field.m);
+    const omega = field.shift ? "(1 + " + radical + ")/2" : radical;
+    const suffix = document.createElement("sub");
+    suffix.textContent = signed(field.m);
+    el("basis").replaceChildren("R", suffix, " = ℤ + ℤω,  ω = " + omega);
+  }
+  function chooseField(m) {
+    field = DH.fieldFor(m);
+    showBasis();
+    updateChoices();
+  }
+  el("field").addEventListener("change", () => {
+    const custom = el("field").value === "custom";
+    el("custom-field").hidden = !custom;
+    el("field-error").textContent = "";
+    el("custom-m").removeAttribute("aria-invalid");
+    if (custom) el("custom-m").focus();
+    else chooseField(Number(el("field").value));
+  });
+  el("custom-field").addEventListener("submit", event => {
+    event.preventDefault();
+    const input = el("custom-m");
+    const value = input.value.trim().replace(/^−/, "-");
+    const m = Number(value);
+    if (!/^-\d+$/.test(value) || !DH.isNegativeSquarefree(m)) {
+      input.setAttribute("aria-invalid", "true");
+      el("field-error").textContent = /^-\d+$/.test(value) && !Number.isSafeInteger(m)
+        ? "Choose an integer with absolute value at most 9,007,199,254,740,991."
+        : "Enter a negative squarefree integer, such as −23.";
+      return;
+    }
+    input.removeAttribute("aria-invalid");
+    el("field-error").textContent = "";
+    chooseField(m);
+  });
+
+  for (const radio of document.querySelectorAll('input[name="style"]')) {
+    radio.addEventListener("change", () => {
+      style = radio.value;
+      el("boundary-width").disabled = style === "fill";
+      updatePlot();
+    });
+  }
+  el("boundary-width").addEventListener("input", event => {
+    const width = event.currentTarget.valueAsNumber.toFixed(2);
+    el("boundary-value").value = width + " px";
+    event.currentTarget.setAttribute("aria-valuetext", width + " pixels");
+    plot.setArrangement(plotSettings());
+  });
+  el("centers").addEventListener("change", updatePlot);
+  el("highlight").addEventListener("change", updatePlot);
+  el("region").addEventListener("change", updatePlot);
+  el("filter").addEventListener("change", updateSelection);
+  el("zoom-in").addEventListener("click", () => plot.zoom(1.5));
+  el("zoom-out").addEventListener("click", () => plot.zoom(1 / 1.5));
+  el("reset-view").addEventListener("click", () => plot.resetView());
+
+  el("open-guide").addEventListener("click", () => el("guide-dialog").showModal());
+  for (const button of document.querySelectorAll(".close-dialog")) {
+    button.addEventListener("click", () => button.closest("dialog").close());
+  }
+  el("open-bounds").addEventListener("click", () => {
+    const box = plot.layout();
+    const values = { xmin: box.xMin, xmax: box.xMax, ymin: box.yMin, ymax: box.yMax };
+    for (const [id, value] of Object.entries(values)) el(id).value = String(Number(value.toPrecision(13)));
+    el("bounds-error").textContent = "";
+    el("bounds-dialog").showModal();
+  });
+  el("bounds-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const bounds = ["xmin", "xmax", "ymin", "ymax"].map(id => el(id).valueAsNumber);
+    const [xMin, xMax, yMin, yMax] = bounds;
+    if (bounds.some(value => !Number.isFinite(value) || Math.abs(value) > 1e9)) {
+      el("bounds-error").textContent = "Each coordinate must be between −1 billion and 1 billion.";
+      return;
+    }
+    if (xMax - xMin < 0.0001 || yMax - yMin < 0.0001) {
+      el("bounds-error").textContent = "Each maximum must exceed its minimum by at least 0.0001.";
+      return;
+    }
+    plot.setBounds(...bounds);
+    el("bounds-dialog").close();
+  });
+
+  showBasis();
+  makeButtons();
+  updateSelection();
+})();
