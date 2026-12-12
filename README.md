@@ -17,7 +17,7 @@ Choose a squarefree integer $m<0$ from a short list that includes $-19$, $-43$, 
 - The clarity checkbox preserves the selection for $p=1$. For $p>1$, it keeps only disks with center height $\frac{k}{p}\frac{\sqrt{|m|}}{2}$ for which $\gcd(k,p)=1$. The gap estimate follows the selected disks, including this filter.
 - Pan, zoom, or set coordinate bounds with equal unit lengths on both axes. **Show fundamental region** outlines one period of the lattice.
 - Disk centers and the coprimality filter start on. The fundamental region starts hidden. **Highlight the gaps** colors the uncovered background bright yellow in every disk style.
-- The initial gap proportion uses 8,192 Halton points in one fundamental parallelogram and accounts for disks that cross its edges. **Calculate gap proportion** extends the same sample to 262,144 points. The result is independent of the viewport. “No hits” means every sampled point was covered.
+- The initial gap proportion uses 8,192 Halton points in one fundamental parallelogram and accounts for disks that cross its edges. **Calculate gap proportion** extends the same sample to 262,144 points. The result is independent of the viewport. An initial estimate of 0.0 means every sampled point was covered.
 - With fewer than 16 uncovered points in the refined sample, the app subdivides one period. It checks whether an entire rectangle fits strictly inside one disk or misses all disks. Those checks give upper and lower bounds on uncovered area, including any unresolved rectangles when the work limit is reached. A verified zero means the rectangles cover the whole period and each lies inside a selected open disk.
 
 ## Try the first layer

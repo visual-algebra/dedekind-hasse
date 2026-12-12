@@ -91,7 +91,7 @@
     const fraction = sampling.gaps / sampling.done;
     const digits = refined ? 4 : 3;
     const estimate = fraction > 0 && fraction < 0.5 * 10 ** -digits ? fraction.toExponential(1) : fraction.toFixed(digits);
-    el("gap-value").textContent = sampling.gaps ? "≈ " + estimate : "No hits";
+    el("gap-value").textContent = sampling.gaps ? "≈ " + estimate : "0.0";
     const size = sampling.done.toLocaleString("en-US");
     el("gap-status").textContent = sampling.gaps
       ? (refined ? "Refined estimate" : "Initial estimate") + " · " + size + " samples"
@@ -120,7 +120,7 @@
     timer = 0;
     const { lower, upper } = result.value;
     if (upper === 0) {
-      el("gap-value").textContent = "0";
+      el("gap-value").textContent = "0.0";
       el("gap-status").textContent = "Full coverage verified over one lattice period";
     } else {
       el("gap-value").textContent = "≤ " + boundLabel(upper, true);
