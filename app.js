@@ -152,15 +152,10 @@
     }
     el("full").setAttribute("aria-pressed", String(preset === "full"));
     el("prime").setAttribute("aria-pressed", String(preset === "prime"));
+    el("minkowski").setAttribute("aria-pressed", String(preset === "minkowski"));
+    el("minkowski-note").hidden = !el("minkowski").disabled && preset !== "minkowski";
     updatePlot();
     restartEstimate();
-  }
-
-  function selectPreset(mode) {
-    preset = mode;
-    const included = choices.filter(({ p, prime }) => mode === "full" || p === 1 || prime);
-    selected = new Set(included.map(({ p }) => p));
-    updateSelection();
   }
 
   function makeButtons() {
@@ -181,10 +176,28 @@
   }
 
   function updateChoices() {
+    const bound = DH.minkowskiLimit(field);
+    const maximum = Number(el("limit").max);
+    const available = bound <= maximum;
+    const note = available
+      ? "Minkowski selection through p = " + bound + " (inclusive)."
+      : "The Minkowski cutoff is " + bound + ", above the app limit of " + maximum + ".";
+    el("minkowski-note").textContent = note;
+    el("minkowski").title = note;
+    el("minkowski").disabled = !available;
+    if (preset === "minkowski") {
+      if (available) {
+        limit = bound;
+        el("limit").value = String(limit);
+      } else preset = "manual";
+    }
     choices = DH.denominators(field, limit);
     makeButtons();
-    if (preset !== "manual") return selectPreset(preset);
-    selected = new Set(choices.filter(({ p }) => selected.has(p)).map(({ p }) => p));
+    const included = choices.filter(({ p, prime }) => {
+      if (preset === "manual") return selected.has(p);
+      return preset !== "prime" || p === 1 || prime;
+    });
+    selected = new Set(included.map(({ p }) => p));
     updateSelection();
   }
   el("denominators").addEventListener("click", event => {
@@ -196,8 +209,13 @@
     preset = "manual";
     updateSelection();
   });
-  el("full").addEventListener("click", () => selectPreset("full"));
-  el("prime").addEventListener("click", () => selectPreset("prime"));
+  for (const mode of ["full", "prime", "minkowski"]) {
+    el(mode).addEventListener("click", () => {
+      preset = mode;
+      el("limit-error").textContent = "";
+      updateChoices();
+    });
+  }
   el("clear").addEventListener("click", () => {
     selected.clear();
     preset = "manual";
@@ -213,6 +231,7 @@
     }
     el("limit-error").textContent = "";
     limit = input.valueAsNumber;
+    if (preset === "minkowski") preset = "full";
     updateChoices();
   });
   el("limit").addEventListener("keydown", event => {
@@ -220,11 +239,11 @@
   });
 
   function showBasis() {
-    const radical = field.m === -1 ? "i" : "i√" + (-field.m);
-    const omega = field.shift ? "(1 + " + radical + ")/2" : radical;
-    const suffix = document.createElement("sub");
-    suffix.textContent = signed(field.m);
-    el("basis").replaceChildren("R", suffix, " = ℤ + ℤω,  ω = " + omega);
+    const radical = field.m === -1 ? "<mi>i</mi>" : "<msqrt><mn>" + signed(field.m) + "</mn></msqrt>";
+    const omega = field.shift ? "<mfrac><mrow><mn>1</mn><mo>+</mo>" + radical + "</mrow><mn>2</mn></mfrac>" : radical;
+    el("basis").innerHTML = `<math><msub><mi>R</mi><mn>${signed(field.m)}</mn></msub><mo>=</mo><mi>ℤ</mi><mo>+</mo><mi>ℤ</mi><mi>ω</mi></math>
+      <math displaystyle="true"><mi>ω</mi><mo>=</mo>${omega}</math>
+      <math><mi>Δ</mi><mo>=</mo><mn>${signed(field.discriminant)}</mn></math>`;
   }
   function chooseField(m) {
     field = DH.fieldFor(m);
@@ -305,6 +324,5 @@
   });
 
   showBasis();
-  makeButtons();
-  updateSelection();
+  updateChoices();
 })();

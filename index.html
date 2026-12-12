@@ -19,8 +19,7 @@
   </header>
   <main>
     <div class="intro">
-      <h1>Dedekind-Hasse arrangements</h1>
-      <p>Explore disks of radius <span class="math">1/p</span> centered on the scaled lattice <span class="math">(1/p)R<sub>m</sub></span> in the complex plane.</p>
+      <h1>Explore disks of radius <math><mn>1</mn><mo>/</mo><mi>p</mi></math> centered on the scaled lattice <math><mo>(</mo><mn>1</mn><mo>/</mo><mi>p</mi><mo>)</mo><msub><mi>R</mi><mi>m</mi></msub></math> in the complex plane, where <math><mi>p</mi></math> is 1 or a product of inert primes.</h1>
     </div>
     <div class="workspace">
       <div class="results">
@@ -79,12 +78,14 @@
           <div class="preset-row" aria-label="Denominator presets">
             <button id="full" class="preset" aria-pressed="false" title="Select all eligible denominators up to the limit">Full</button>
             <button id="prime" class="preset" aria-pressed="false" title="Select 1 and the inert primes up to the limit">Prime</button>
+            <button id="minkowski" class="preset" aria-pressed="false" aria-describedby="minkowski-note">Minkowski</button>
             <button id="clear" class="text-button">Clear</button>
           </div>
+          <p id="minkowski-note" class="preset-note" hidden></p>
           <div id="denominators" class="denominator-grid" role="group" aria-labelledby="denom-heading"></div>
         </section>
         <section class="control-section" aria-labelledby="display-heading">
-          <h2 id="display-heading">Display</h2>
+          <h2 id="display-heading">Display settings</h2>
           <fieldset class="styles">
             <legend>Disk style</legend>
             <div class="style-choices">
@@ -95,10 +96,10 @@
           </fieldset>
           <div class="boundary-control">
             <div class="section-line">
-              <label for="boundary-width">Boundary width</label>
-              <output for="boundary-width" id="boundary-value" aria-live="off">0.75 px</output>
+              <label for="boundary-width">Line thickness</label>
+              <output for="boundary-width" id="boundary-value" aria-live="off">0.50 px</output>
             </div>
-            <input id="boundary-width" type="range" min="0.05" max="2" step="0.05" value="0.75" aria-valuetext="0.75 pixels">
+            <input id="boundary-width" type="range" min="0.05" max="1" step="0.05" value="0.5" aria-valuetext="0.50 pixels">
           </div>
           <label class="check"><input id="region" type="checkbox">Show fundamental region</label>
           <label class="check"><input id="centers" type="checkbox" checked>Show disk centers</label>
@@ -115,8 +116,9 @@
       <p>Start at <span class="math">m = −67</span> and click <b>2</b>. Halfway between the two rows of unit disks, a new row of disks appears. Click <b>2</b> again to uncover the gap.</p>
       <h3>Build an arrangement</h3>
       <p>Each number toggles one denominator. <b>Full</b> selects 1 and all products of inert primes through the limit, including single primes and repeated factors. <b>Prime</b> selects 1 and the inert primes. The limit ranges from 1 to 256.</p>
+      <p><b>Minkowski</b> selects every eligible denominator satisfying <math><mi>p</mi><mo>≤</mo><msqrt><mfrac><mrow><mo>|</mo><mi>Δ</mi><mo>|</mo></mrow><mn>3</mn></mfrac></msqrt></math>, where <math><mi>Δ</mi></math> is the field discriminant. The cutoff follows the selected field.</p>
       <h3>Filter the rows</h3>
-      <p>For <span class="math">p &gt; 1</span>, the coprimality rule keeps centers of height <span class="math">(k/p) · √|m|/2</span> with <span class="math">gcd(k, p) = 1</span>. With a handpicked set of layers, omitting rows can change the uncovered area.</p>
+      <p>For <math><mi>p</mi><mo>&gt;</mo><mn>1</mn></math>, the coprimality rule keeps centers of height <math><mfrac><mi>k</mi><mi>p</mi></mfrac><mo>⋅</mo><mfrac><msqrt><mrow><mo>|</mo><mi>m</mi><mo>|</mo></mrow></msqrt><mn>2</mn></mfrac></math> with <span class="math">gcd(k, p) = 1</span>. With a handpicked set of layers, omitting rows can change the uncovered area.</p>
       <h3>Measure the gaps</h3>
       <p><b>Highlight the gaps</b> colors uncovered parts of the plot yellow in all three disk styles. Zoom in to see gaps smaller than a pixel.</p>
       <p>The estimate samples one lattice period, including disks that cross its edges. “No hits” means every sample landed inside a disk. <b>Calculate gap proportion</b> takes a larger sample. When it finds fewer than 16 points in gaps, it also subdivides one period into rectangles. If each rectangle fits inside a selected disk, the app reports verified full coverage. Otherwise it displays bounds on the uncovered fraction.</p>

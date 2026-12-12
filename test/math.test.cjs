@@ -2,6 +2,16 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const DH = require("../math.js");
 
+test("Minkowski uses the field discriminant, includes equality, and keeps inert products", () => {
+  for (const [m, discriminant, limit] of [[-3,-3,1], [-14,-56,4], [-67,-67,4], [-163,-163,7]]) {
+    const field = DH.fieldFor(m);
+    assert.equal(field.discriminant, discriminant);
+    assert.equal(DH.minkowskiLimit(field), limit);
+  }
+  const field = DH.fieldFor(-163);
+  assert.deepEqual(DH.denominators(field, DH.minkowskiLimit(field)).map(({ p }) => p), [1,2,3,4,5,6,7]);
+});
+
 test("both integral bases and the three possibilities for the prime 2", () => {
   for (const m of [-1, -2, -3, -19, -43, -67, -163]) assert.ok(DH.isNegativeSquarefree(m));
   for (const m of [0, 5, -12, -25, -1.5]) assert.equal(DH.isNegativeSquarefree(m), false);

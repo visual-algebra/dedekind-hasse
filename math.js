@@ -16,12 +16,17 @@ const DH = (() => {
     const halfBasis = (m % 4 + 4) % 4 === 1;
     return {
       m,
+      discriminant: halfBasis ? m : 4 * m,
       shift: halfBasis ? 0.5 : 0,
       height: Math.sqrt(-m) / (halfBasis ? 2 : 1),
       trace: halfBasis ? 1 : 0,
       norm: halfBasis ? (1 - m) / 4 : -m,
       heightNumerator: halfBasis ? 1 : 2,
     };
+  }
+
+  function minkowskiLimit(field) {
+    return Math.floor(Math.sqrt(Math.abs(field.discriminant) / 3));
   }
 
   // The integral basis is 1, ω. Its quadratic polynomial is irreducible
@@ -170,7 +175,7 @@ const DH = (() => {
     return { lower, upper, checked };
   }
 
-  return { isNegativeSquarefree, fieldFor, denominators, layerFor, hasRow, isCovered, countGaps, gapBounds };
+  return { isNegativeSquarefree, fieldFor, minkowskiLimit, denominators, layerFor, hasRow, isCovered, countGaps, gapBounds };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = DH;

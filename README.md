@@ -12,7 +12,8 @@ Choose a squarefree integer $m<0$ from a short list that includes $-19$, $-43$, 
 
 - Each denominator $p$ has a toggle for the disks of radius $1/p$ centered at the points of $(1/p)R_m$. Eligible denominators are $1$, inert primes, and products of inert primes, including prime powers.
 - Set a denominator limit from 1 to 256. **Full** selects every eligible denominator up to that bound. **Prime** selects $1$ and the inert primes up to the bound. Clicking any number lets you adjust the selection.
-- Each layer has a color. Choose **Outline**, **Fill**, or **Outline and fill**. The fill is a lighter shade of the outline color. Use **Boundary width** to adjust the outlines from 0.05 to 2 pixels. The default is 0.75 pixels, and outlines scale down on small disks.
+- **Minkowski** sets the limit to $\lfloor\sqrt{|\Delta|/3}\rfloor$ and selects every eligible denominator through that limit. For $m=-163$, this selects $1$ through $7$. Changing the field updates the cutoff. If the cutoff exceeds 256, the app shows the required limit and disables this preset.
+- Each layer has a color. Choose **Outline**, **Fill**, or **Outline and fill**. The fill is a lighter shade of the outline color. Use **Line thickness** to adjust the outlines from 0.05 to 1 pixel. The default is 0.5 pixels, and outlines scale down on small disks.
 - The clarity checkbox preserves the selection for $p=1$. For $p>1$, it keeps only disks with center height $\frac{k}{p}\frac{\sqrt{|m|}}{2}$ for which $\gcd(k,p)=1$. The gap estimate follows the selected disks, including this filter.
 - Pan, zoom, or set coordinate bounds with equal unit lengths on both axes. **Show fundamental region** outlines one period of the lattice.
 - Disk centers and the coprimality filter start on. The fundamental region starts hidden. **Highlight the gaps** colors the uncovered background bright yellow in every disk style.
