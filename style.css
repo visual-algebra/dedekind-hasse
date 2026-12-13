@@ -31,10 +31,11 @@ select { padding: 8px 12px; width: 100%; min-height: 40px; }
 .masthead { border-bottom: 1px solid var(--line); }
 .masthead-inner, main { width: min(1490px, 100%); margin: 0 auto; padding-inline: clamp(16px, 4.2vw, 72px); }
 .masthead-inner { height: 62px; display: flex; align-items: center; justify-content: space-between; }
-.brand { display: flex; align-items: center; gap: 11px; font: 600 24px/1 var(--serif); letter-spacing: -.04em; }
-.brand-mark { position: relative; width: 30px; height: 30px; background: var(--forest); border-radius: 7px; overflow: hidden; }
-.brand-mark i { position: absolute; border: 1.1px solid #e1edde; border-radius: 50%; width: 20px; height: 20px; top: 5px; }
-.brand-mark i:nth-child(1) { left: -6px; } .brand-mark i:nth-child(2) { left: 5px; } .brand-mark i:nth-child(3) { left: 16px; }
+.brand { display: flex; align-items: center; gap: 10px; font: 600 22px/1 var(--serif); letter-spacing: -.035em; }
+.brand-mark { position: relative; width: 29px; height: 29px; border-radius: 7px; overflow: hidden; background: #224f40; }
+.brand-mark i { position: absolute; top: 5px; left: 1px; width: 19px; height: 19px; border: 1px solid #dae5c7; border-radius: 50%; }
+.brand-mark i + i { left: 10px; }
+.brand-mark::after { content: ""; position: absolute; width: 3px; height: 3px; left: 13px; top: 13px; border-radius: 50%; background: #f4e1a4; }
 .quiet-button { border-color: transparent; background: transparent; font-size: 13px; font-weight: 550; padding: 6px 9px; }
 .quiet-button:hover { border-color: var(--line); background: #eef1e8; }
 .guide-button { display: flex; align-items: center; gap: 7px; color: var(--muted); }
