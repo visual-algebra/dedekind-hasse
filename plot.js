@@ -29,10 +29,10 @@ function tickLabel(value, step) {
 
 // left and top are screen distances relative to the lattice origin. A strip
 // of neighboring centers outside each edge supplies the disks crossing it.
-function paintDisks(ctx, layer, radius, rect, settings) {
+function paintDisks(ctx, layer, radius, rect, settings, pointsOnly) {
   const { field, style, centers, boundaryWidth } = settings;
-  const circles = new Path2D();
-  const points = centers ? new Path2D() : null;
+  const circles = pointsOnly ? null : new Path2D();
+  const points = (pointsOnly || (centers && layer.p !== 1)) ? new Path2D() : null;
   const lineWidth = boundaryWidth * Math.min(1, radius * 0.14);
   const padding = radius + lineWidth;
   const rowStep = field.height * radius;
@@ -47,8 +47,8 @@ function paintDisks(ctx, layer, radius, rect, settings) {
     const lastColumn = Math.floor((rect.left + rect.width + padding - offset) / radius);
     for (let a = firstColumn; a <= lastColumn; a++) {
       const x = a * radius + offset - rect.left;
-      circles.moveTo(x + radius, y);
-      circles.arc(x, y, radius, 0, 2 * Math.PI);
+      circles?.moveTo(x + radius, y);
+      circles?.arc(x, y, radius, 0, 2 * Math.PI);
       if (points) {
         const dot = Math.min(2.3, radius * 0.14);
         points.moveTo(x + dot, y);
@@ -57,11 +57,11 @@ function paintDisks(ctx, layer, radius, rect, settings) {
     }
   }
   const color = layerColor(layer.p);
-  if (style !== "outline") {
+  if (circles && style !== "outline") {
     ctx.fillStyle = color.fill;
     ctx.fill(circles);
   }
-  if (style !== "fill") {
+  if (circles && style !== "fill") {
     ctx.save();
     ctx.globalAlpha = settings.lineOpacity;
     ctx.strokeStyle = color.stroke;
@@ -221,6 +221,7 @@ class ArrangementPlot {
     ctx.lineWidth = 1;
     ctx.stroke();
     if (this.settings.region) this.drawRegion(box);
+    this.drawLayer({ p: 1, rows: null }, box, dpr, true);
     ctx.restore();
     this.drawLabels(box, step);
   }
@@ -267,7 +268,7 @@ class ArrangementPlot {
     fillWithTile(this.ctx, this.gapTile, tileBox, box, rect);
   }
 
-  drawLayer(layer, box, dpr) {
+  drawLayer(layer, box, dpr, pointsOnly = false) {
     const { field } = this.settings;
     const radius = box.scale / layer.p;
     const rowStep = radius * field.height;
@@ -277,7 +278,7 @@ class ArrangementPlot {
     if (visibleCount < 1100 && radius >= 1) {
       ctx.save();
       ctx.translate(box.left, box.top);
-      paintDisks(ctx, layer, radius, rect, this.settings);
+      paintDisks(ctx, layer, radius, rect, this.settings, pointsOnly);
       ctx.restore();
       return;
     }
@@ -289,16 +290,17 @@ class ArrangementPlot {
     if (field.shift && rows % 2) rows *= 2;
     const tileBox = periodInView(rect, radius, rows * rowStep);
     const key = [radius, tileBox.width, tileBox.height, tileBox.left, tileBox.top, dpr].join("/");
-    let tile = this.tiles.get(layer.p);
+    const tileId = pointsOnly ? "lattice" : layer.p;
+    let tile = this.tiles.get(tileId);
     if (tile?.key !== key) {
       const image = document.createElement("canvas");
       image.width = Math.max(6, Math.ceil(tileBox.width * dpr));
       image.height = Math.max(6, Math.ceil(tileBox.height * dpr));
       const local = image.getContext("2d");
       local.scale(image.width / tileBox.width, image.height / tileBox.height);
-      paintDisks(local, layer, radius, tileBox, this.settings);
+      paintDisks(local, layer, radius, tileBox, this.settings, pointsOnly);
       tile = { key, image, pattern: ctx.createPattern(image, "repeat") };
-      this.tiles.set(layer.p, tile);
+      this.tiles.set(tileId, tile);
     }
     fillWithTile(ctx, tile, tileBox, box, rect);
   }

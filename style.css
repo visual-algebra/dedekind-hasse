@@ -72,7 +72,7 @@ h2 { font: 500 24px/1.1 var(--serif); letter-spacing: -.035em; }
 .legend i { width: 12px; height: 8px; border: 1.5px solid; border-radius: 3px; }
 .legend .region-key { width: 16px; height: 0; border: 0; border-top: 2px dashed #997237; border-radius: 0; }
 #plot-help { font-size: 11.5px; }
-.gap-card { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 20px 24px; border-radius: 12px; background: #234b3e; color: #f8faef; }
+.gap-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 20px 24px; border-radius: 12px; background: #234b3e; color: #f8faef; }
 .gap-stat { flex-shrink: 0; }
 .gap-stat h2 { color: #dae8d6; font: 550 14px/1.25 var(--sans); letter-spacing: 0; }
 #gap-value { display: block; margin-top: 5px; font: 500 clamp(31px, 3.1vw, 48px)/1 var(--serif); letter-spacing: -.035em; font-variant-numeric: lining-nums tabular-nums; }
@@ -85,7 +85,7 @@ h2 { font: 500 24px/1.1 var(--serif); letter-spacing: -.035em; }
 .control-section + .control-section { border-top: 1px solid var(--line); }
 .control-section h2 { font-size: 22px; }
 #field { margin-top: 12px; font: 19px/1.2 var(--serif); }
-.basis-row { display: flex; align-items: center; gap: 14px; }
+.basis-row { white-space: nowrap; }
 .basis { display: grid; gap: 8px; font-size: 17px; color: var(--muted); margin-top: 12px; overflow-x: auto; }
 .section-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .bound-label { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); }
@@ -159,3 +159,10 @@ dialog::backdrop { background: #20342955; }
   .gap-card { align-items: start; flex-wrap: wrap; } .gap-detail { text-align: left; }
   .style-choices span { font-size: 11px; }
 }
+
+#discovery { flex-basis: 100%; border-top: 1px solid #799382; padding-top: 12px; }
+#finding { font: 500 21px/1.3 var(--serif); }
+#reason { margin-top: 5px; font-size: 13px; color: #dae8d6; }
+#reason summary { cursor: pointer; width: fit-content; }
+#reason p { margin-top: 6px; }
+#calculate-label { margin-left: 0; }

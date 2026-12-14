@@ -20,6 +20,27 @@
   let style = "both";
   let sampling = null;
   let timer = 0;
+  const unitOnly = () => layers.length === 1 && layers[0].p === 1;
+
+  function unitCoverHasOpenGap() {
+    // Squared covering radius at the rectangular cell center, or at the
+    // circumcenter of the triangle with vertices 0, 1, ω in a staggered row.
+    const d = BigInt(-field.m);
+    return field.shift ? (d + 1n) ** 2n > 16n * d : 1n + d > 4n;
+  }
+
+  function revealCoverage() {
+    const unit = unitOnly();
+    const gap = unitCoverHasOpenGap();
+    const conclusion = unit ? " is norm-Euclidean." : gap
+      ? " is a principal ideal domain but is not Euclidean." : " is a principal ideal domain.";
+    el("finding").innerHTML = `<math><msub><mi>R</mi><mn>${signed(field.m)}</mn></msub></math>` + conclusion;
+    el("explanation").textContent = unit
+      ? "Every point is strictly within one unit of a ring element. Choosing that element as the quotient makes the remainder smaller in norm."
+      : "The selected Dedekind–Hasse disks cover the plane. The Dedekind–Hasse criterion then implies that every ideal is principal." +
+        (gap ? " The unit disks alone leave an open gap. By Euclid’s trap this rules out every Euclidean algorithm for this ring." : "");
+    el("discovery").hidden = false;
+  }
 
   const lineWidths = [0.05, 0.15, 0.25, 0.375, 0.5, 0.75, 1, 2, 3];
 
@@ -85,7 +106,9 @@
     }
     timer = 0;
     const refined = sampling.target === REFINED;
-    if (refined && sampling.gaps < 16) {
+    if (!sampling.gaps || (refined && sampling.gaps < 16)) {
+      el("calculate").disabled = true;
+      if (!sampling.gaps) el("gap-value").textContent = "0.0";
       sampling.geometry = DH.gapBounds(field, layers);
       el("gap-status").textContent = "Checking disk coverage over one period…";
       timer = setTimeout(checkCoverage, 0);
@@ -94,11 +117,9 @@
     const fraction = sampling.gaps / sampling.done;
     const digits = refined ? 4 : 3;
     const estimate = fraction > 0 && fraction < 0.5 * 10 ** -digits ? fraction.toExponential(1) : fraction.toFixed(digits);
-    el("gap-value").textContent = sampling.gaps ? "≈ " + estimate : "0.0";
+    el("gap-value").textContent = "≈ " + estimate;
     const size = sampling.done.toLocaleString("en-US");
-    el("gap-status").textContent = sampling.gaps
-      ? (refined ? "Refined estimate" : "Initial estimate") + " · " + size + " samples"
-      : "0 of " + size + " points in gaps · calculate to check coverage";
+    el("gap-status").textContent = (refined ? "Refined estimate" : "Initial estimate") + " · " + size + " samples";
     el("calculate").disabled = refined;
   }
 
@@ -123,6 +144,7 @@
     timer = 0;
     const { lower, upper } = result.value;
     if (upper === 0) {
+      revealCoverage();
       el("gap-value").textContent = "0.0";
       el("gap-status").textContent = "Full coverage verified over one lattice period";
     } else {
@@ -135,6 +157,9 @@
 
   function restartEstimate() {
     clearTimeout(timer);
+    el("discovery").hidden = true;
+    el("reason").open = false;
+    el("calculate-label").textContent = "Calculate gap proportion";
     el("calculate").disabled = true;
     if (!layers.length) {
       sampling = null;
@@ -242,13 +267,13 @@
   function showBasis() {
     const radical = field.m === -1 ? "<mi>i</mi>" : "<msqrt><mn>" + signed(field.m) + "</mn></msqrt>";
     const omega = field.shift ? "<mfrac><mrow><mn>1</mn><mo>+</mo>" + radical + "</mrow><mn>2</mn></mfrac>" : radical;
-    el("basis").innerHTML = `<span class="basis-row"><math><msub><mi>R</mi><mn>${signed(field.m)}</mn></msub><mo>=</mo><mi>ℤ</mi><mo>+</mo><mi>ℤ</mi><mi>ω</mi></math>
-      <math displaystyle="true"><mi>ω</mi><mo>=</mo>${omega}</math></span>
-      <span class="basis-row"><math><mi>Δ</mi><mo>=</mo><mn>${signed(field.discriminant)}</mn></math>
-      <math displaystyle="true"><msqrt><mfrac><mrow><mo>|</mo><mi>Δ</mi><mo>|</mo></mrow><mn>3</mn></mfrac></msqrt><mo>≈</mo><mn>${Math.sqrt(Math.abs(field.discriminant) / 3).toFixed(4)}</mn></math></span>`;
+    el("basis").innerHTML = `<span class="basis-row"><math displaystyle="true"><msub><mi>R</mi><mn>${signed(field.m)}</mn></msub><mo>=</mo><mi>ℤ</mi><mo>+</mo><mi>ℤ</mi><mi>ω</mi><mo>,</mo><mspace width="1.1em"/><mi>ω</mi><mo>=</mo>${omega}</math></span>
+      <span class="basis-row"><math displaystyle="true"><mi>Δ</mi><mo>=</mo><mn>${signed(field.discriminant)}</mn><mo>,</mo><mspace width="1.1em"/><msqrt><mfrac><mrow><mo>|</mo><mi>Δ</mi><mo>|</mo></mrow><mn>3</mn></mfrac></msqrt><mo>≈</mo><mn>${Math.sqrt(Math.abs(field.discriminant) / 3).toFixed(4)}</mn></math></span>`;
   }
   function chooseField(m) {
     field = DH.fieldFor(m);
+    selected = new Set([1]);
+    preset = "manual";
     limit = customLimit ?? defaultLimit(field);
     el("limit").value = String(limit);
     showBasis();
