@@ -242,9 +242,10 @@
   function showBasis() {
     const radical = field.m === -1 ? "<mi>i</mi>" : "<msqrt><mn>" + signed(field.m) + "</mn></msqrt>";
     const omega = field.shift ? "<mfrac><mrow><mn>1</mn><mo>+</mo>" + radical + "</mrow><mn>2</mn></mfrac>" : radical;
-    el("basis").innerHTML = `<math><msub><mi>R</mi><mn>${signed(field.m)}</mn></msub><mo>=</mo><mi>ℤ</mi><mo>+</mo><mi>ℤ</mi><mi>ω</mi></math>
-      <math displaystyle="true"><mi>ω</mi><mo>=</mo>${omega}</math>
-      <math><mi>Δ</mi><mo>=</mo><mn>${signed(field.discriminant)}</mn></math>`;
+    el("basis").innerHTML = `<span class="basis-row"><math><msub><mi>R</mi><mn>${signed(field.m)}</mn></msub><mo>=</mo><mi>ℤ</mi><mo>+</mo><mi>ℤ</mi><mi>ω</mi></math>
+      <math displaystyle="true"><mi>ω</mi><mo>=</mo>${omega}</math></span>
+      <span class="basis-row"><math><mi>Δ</mi><mo>=</mo><mn>${signed(field.discriminant)}</mn></math>
+      <math displaystyle="true"><msqrt><mfrac><mrow><mo>|</mo><mi>Δ</mi><mo>|</mo></mrow><mn>3</mn></mfrac></msqrt><mo>≈</mo><mn>${Math.sqrt(Math.abs(field.discriminant) / 3).toFixed(4)}</mn></math></span>`;
   }
   function chooseField(m) {
     field = DH.fieldFor(m);

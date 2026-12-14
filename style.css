@@ -85,7 +85,8 @@ h2 { font: 500 24px/1.1 var(--serif); letter-spacing: -.035em; }
 .control-section + .control-section { border-top: 1px solid var(--line); }
 .control-section h2 { font-size: 22px; }
 #field { margin-top: 12px; font: 19px/1.2 var(--serif); }
-.basis { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 17px; color: var(--muted); margin-top: 12px; overflow-x: auto; }
+.basis-row { display: flex; align-items: center; gap: 14px; }
+.basis { display: grid; gap: 8px; font-size: 17px; color: var(--muted); margin-top: 12px; overflow-x: auto; }
 .section-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .bound-label { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); }
 #limit { width: 56px; height: 30px; padding: 3px 3px 3px 7px; color: var(--ink); font: 13px var(--mono); }
